@@ -1,20 +1,20 @@
 #!/usr/bin/env python
 import gzip
 import os
+import shutil
 import tempfile
-import urllib.request
 
 
-def downloadFile(url: str) -> str:
-    tmpName = tempfile.mkstemp(suffix=".pyJParse")
-    os.close(tmpName[0])
-    tmpName = tmpName[1]
-    with urllib.request.urlopen(url) as response:
-        with gzip.GzipFile(fileobj=response) as uncompressed:
-            file_header = uncompressed.read()
-            with open(tmpName, "wb") as f:
-                f.write(file_header)
-    return tmpName
+def downloadFile(path: str) -> str:
+    """
+    Reads a gzipped .a3s file from disk, expands it, and stores the temporary
+    deserialized payload on disk for downstream parsers.
+    """
+    tmp_fd, tmp_name = tempfile.mkstemp(suffix=".pyJParse")
+    os.close(tmp_fd)
+    with gzip.open(path, "rb") as gz_source, open(tmp_name, "wb") as tmp_out:
+        shutil.copyfileobj(gz_source, tmp_out)
+    return tmp_name
 
 
 def cleanup(file_path):

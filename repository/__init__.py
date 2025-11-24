@@ -1,31 +1,35 @@
+import os
+
 import autoconfig
 import changelogs
+import events
 import serverinfo
 import sync
 
 
-def parse(base_url: str, protocol: str, parseAutoconf: bool = True, parseServerinfo: bool = True,
+def parse(base_path: str, protocol: str, parseAutoconf: bool = True, parseServerinfo: bool = True,
           parseEvents: bool = False, parseChangelog: bool = True, parseSync: bool = True):
     x = dict()
     if parseAutoconf:
-        autoconf = autoconfig.parse("{}/autoconfig".format(base_url), protocol)
+        autoconf_path = os.path.join(base_path, "autoconfig")
+        autoconf = autoconfig.parse(autoconf_path, protocol)
         x["autoconf"] = autoconf
     if parseServerinfo:
-        serverinf = serverinfo.parse("{}/serverinfo".format(base_url))
+        serverinfo_path = os.path.join(base_path, "serverinfo")
+        serverinf = serverinfo.parse(serverinfo_path)
         x["serverinfo"] = serverinf
     if parseChangelog:
-        changelog = changelogs.parse("{}/changelogs".format(base_url))
+        changelog_path = os.path.join(base_path, "changelogs")
+        changelog = changelogs.parse(changelog_path)
         x["changelog"] = changelog
     if parseSync:
-        syn = sync.parse("{}/sync".format(base_url))
+        sync_path = os.path.join(base_path, "sync")
+        syn = sync.parse(sync_path)
         x["sync"] = syn
 
     if parseEvents:
-        # TODO currently events are not supported ! (I haven't found any community, using that feature)
-        # eventc = events.parse("{}/events".format(base_url))
-        eventc = dict()
-        eventc[
-            "NYI"] = "NOT YET SUPPORTED. Please send me an events file, if you want to use this feature (github issue)"
+        event_path = os.path.join(base_path, "events")
+        eventc = events.parse(event_path)
         x["events"] = eventc
 
     return x

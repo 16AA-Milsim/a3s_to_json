@@ -23,8 +23,8 @@ def parse_jd(deserialize_raw: str) -> dict:
     return di
 
 
-def parse(url: str) -> dict:
-    file_path = Download.downloadFile(url)
+def parse(path: str) -> dict:
+    file_path = Download.downloadFile(path)
     deserialize_raw = JDeserialize.Deserialize(file_path)
     autoconfig = parse_jd(deserialize_raw)
 
