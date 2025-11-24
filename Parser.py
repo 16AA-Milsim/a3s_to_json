@@ -5,6 +5,7 @@ import os
 import sys
 
 import repository
+import version
 
 
 def ensure_directory_exists(path: str):
@@ -49,7 +50,8 @@ if __name__ == "__main__":
     x = repository.parse(base_path, parseAutoconf=pAutoconfig, parseServerinfo=pServerinfo,
                          parseEvents=pEvents, parseChangelog=pChangelog, parseSync=pSync)
     x["TYPE"] = "A3S"
-    x["VERSION"] = "1.0.0"  # Change major on any change, that breaks json parsing !
+    x["VERSION"] = version.VERSION
+    x["AUTHORS"] = version.AUTHORS
     x_j = json.dumps(x, indent=True)
 
     with open(args.filename, "w") as f:

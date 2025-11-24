@@ -1,6 +1,6 @@
 import re
 
-import Download
+import LocalFile
 import JDeserialize
 
 
@@ -74,9 +74,9 @@ def parse_jd(deserialize_raw: str) -> dict:
 
 
 def parse(path: str) -> dict:
-    file_path = Download.downloadFile(path)
+    file_path = LocalFile.open_local_a3s(path)
     deserialize_raw = JDeserialize.Deserialize(file_path)
     autoconfig = parse_jd(deserialize_raw)
 
-    Download.cleanup(file_path)
+    LocalFile.cleanup_temp(file_path)
     return autoconfig

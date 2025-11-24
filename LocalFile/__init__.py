@@ -5,10 +5,10 @@ import shutil
 import tempfile
 
 
-def downloadFile(path: str) -> str:
+def open_local_a3s(path: str) -> str:
     """
-    Reads a gzipped .a3s file from disk, expands it, and stores the temporary
-    deserialized payload on disk for downstream parsers.
+    Reads a gzipped .a3s file from disk, expands it to a temporary
+    file on disk for downstream parsers, and returns the temp path.
     """
     tmp_fd, tmp_name = tempfile.mkstemp(suffix=".pyJParse")
     os.close(tmp_fd)
@@ -17,6 +17,7 @@ def downloadFile(path: str) -> str:
     return tmp_name
 
 
-def cleanup(file_path):
+def cleanup_temp(file_path: str):
     if os.path.exists(file_path):
         os.remove(file_path)
+

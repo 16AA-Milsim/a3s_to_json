@@ -7,12 +7,12 @@ import serverinfo
 import sync
 
 
-def parse(base_path: str, protocol: str, parseAutoconf: bool = True, parseServerinfo: bool = True,
+def parse(base_path: str, parseAutoconf: bool = True, parseServerinfo: bool = True,
           parseEvents: bool = False, parseChangelog: bool = True, parseSync: bool = True):
     x = dict()
     if parseAutoconf:
         autoconf_path = os.path.join(base_path, "autoconfig")
-        autoconf = autoconfig.parse(autoconf_path, protocol)
+        autoconf = autoconfig.parse(autoconf_path)
         x["autoconf"] = autoconf
     if parseServerinfo:
         serverinfo_path = os.path.join(base_path, "serverinfo")

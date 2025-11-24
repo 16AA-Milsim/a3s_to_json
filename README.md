@@ -1,36 +1,48 @@
+# a3s_to_json
 
-# a3s_to_json (WIP)
-## Description
-Converts [Arma3Sync](https://forums.bohemia.net/forums/topic/152942-arma3sync-launcher-and-addons-synchronization-software-for-arma-3/)'s binary file format (Java serialized objects) into a JSON representation.  
-This fork operates entirely on local files: point it at an `.a3s` directory on disk and it will walk the binary metadata inside without touching the network.
+Convert Arma3Sync (`.a3s`) Java-serialized metadata into a clean JSON document — entirely offline, from local files only.
+
+## What it does
+- Reads the five standard `.a3s` files from a local directory: `autoconfig`, `changelogs`, `events`, `serverinfo`, `sync`.
+- Decompresses each gzipped file to a temporary file and parses it via the bundled Java deserializer.
+- Produces a single JSON with top-level keys: `autoconf`, `serverinfo`, `changelog`, `sync`, `events`, plus `TYPE`, `VERSION`, and `AUTHORS`.
+- Events include a `mods` array resolved from the event `addonNames` map for quick mod visibility.
+- No network access is used; everything reads from local disk.
 
 ## Requirements
- - Python (Tested with 3.7)
- - Java (Tested with 1.8.0_211)
- - All requirements listed in the [requirements.txt](https://github.com/Scarjit/a3s_to_json/blob/master/requirements.txt)
+- Python 3.8+ (tested on 3.12)
+- Java Runtime Environment on PATH (used to run `jdeserialize-1.2.jar` in the repo root)
+- Python deps: `pip install -r requirements.txt`
 
-## Usage
+## Quick start
+- Command: `python Parser.py <path_to_.a3s_dir> <output_json> [--autoconfig] [--serverinfo] [--changelogs] [--sync] [--events] [--debug]`
+- Examples (Windows):
+  - Parse everything present: `python Parser.py "C:\repo\.a3s" "C:\repo\.a3s\Output\repo.json"`
+  - Parse only events: `python Parser.py "C:\repo\.a3s" "C:\repo\.a3s\Output\events.json" --events`
+  - Enable verbose parse logging: `python Parser.py "C:\repo\.a3s" out.json --debug`
 
- 1. Install all requirements
- 2. Clone the repository
- 3. Ensure you have a local copy of the `.a3s` folder you want to inspect (for example `D:/mirror/.a3s`)
- 4. Run:
-```bash
-python Parser.py <path_to_.a3s_dir> <output_json> [--scheme ftp]
-```
-5. Example:
-```bash
-python Parser.py D:/mirror/.a3s repo_dump.json
-```
+### Flags
+- If no selective flags are provided, all sections are parsed.
+- `--autoconfig` `--serverinfo` `--changelogs` `--sync` `--events` — parse only the specified sections (can combine).
+- `--debug` — show low-level parse messages (including otherwise suppressed "Could not parse" notices).
 
-`--scheme` remains available for those rare cases where the autoconfig contains multiple URL configurations and you want to pick a specific one (defaults to `ftp`).
+## Output highlights
+- `autoconf.URL_CONF` — auto-detected URL config object (Http/Https/Ftp/Sftp) from the serialized data.
+- `serverinfo.SERVER_INFO` — repository stats (files, size, revision, etc.).
+- `changelog` — changelog instances with expanded addon lists.
+- `sync` — repository tree as a nested structure.
+- `events.EVENTS.<id>` — each event with `name`, `description`, and `mods` (flattened addon list).
+- `TYPE`, `VERSION`, `AUTHORS` — metadata for the generated JSON (VERSION=0.9, AUTHORS=["GPT", "Darojax"]).
 
-# Please note, that this project is WIP, the json output can change at any new commit !
+## Troubleshooting
+- Missing modules: run `pip install -r requirements.txt`.
+- Java not found: install a JRE and ensure `java -version` works in your shell.
+- Empty/missing sections: confirm the `.a3s` directory contains `autoconfig`, `changelogs`, `events`, `serverinfo`, `sync`.
 
-## Licenses
-a3s_to_json is developed under [Unlicense](https://github.com/arma3modorganizer/pyJParse/LICENSE).
+## Development notes
+- Local-only: helper module `LocalFile` handles temp file extraction.
+- Parsers: `autoconfig/`, `serverinfo/`, `changelogs/`, `sync/`, `events/`.
+- Java bridge: `JDeserialize/` (invokes `jdeserialize-1.2.jar`).
 
-## Credits
-
- - [Chris Frohoff for JDeserialize](https://github.com/frohoff/jdeserialize/tree/master/jdeserialize) [Public Domain]
- - [Jetbrains](https://www.jetbrains.com/) for PyCharm <3
+## License
+- This project is provided under the Unlicense. See `LICENSE`.

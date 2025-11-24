@@ -87,4 +87,7 @@ fabric.properties
 
 *.json
 venv/
+.venv/
+dist/
+build/
 *.pyc

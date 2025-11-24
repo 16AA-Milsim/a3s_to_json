@@ -1,14 +1,49 @@
 #!/usr/bin/env python
+import os
 import re
 import subprocess
+import sys
 # noinspection SpellCheckingInspection
 from enum import Enum
 
 from anytree import Node, PreOrderIter, AnyNode
 
+# Debug flag to control verbose parsing output
+DEBUG = False
+
+
+def _jar_path() -> str:
+    """
+    Resolve path to jdeserialize-1.2.jar both when running from source and
+    when packaged with PyInstaller (uses sys._MEIPASS if present).
+    """
+    base = getattr(sys, "_MEIPASS", os.getcwd())
+    return os.path.join(base, "jdeserialize-1.2.jar")
+
+
+def _java_executable() -> str:
+    """
+    Resolve a Java executable. Prefer a bundled JRE if present inside the
+    PyInstaller bundle; otherwise fall back to system 'java'.
+    """
+    base = getattr(sys, "_MEIPASS", os.getcwd())
+    candidates = []
+    if sys.platform.startswith("win"):
+        candidates.append(os.path.join(base, "jre", "bin", "java.exe"))
+    candidates.append(os.path.join(base, "jre", "bin", "java"))
+    for c in candidates:
+        if os.path.exists(c):
+            return c
+    return "java"
+
+
+def set_debug(enabled: bool):
+    global DEBUG
+    DEBUG = bool(enabled)
+
 
 def Deserialize(filepath: str) -> str:
-    res = subprocess.run(['java', '-jar', 'jdeserialize-1.2.jar', '-noclasses', '-fixnames', '-showarrays', filepath],
+    res = subprocess.run([_java_executable(), '-jar', _jar_path(), '-noclasses', '-fixnames', '-showarrays', filepath],
                          stdout=subprocess.PIPE)
     return res.stdout.decode('utf-8')
 
@@ -166,7 +201,8 @@ def GetLineTypeNameAndValue(line: str) -> ():
         clData = getChangelogData(line)
         return IType.CHANGELOG, clData[0], clData[1]
     else:
-        print("Could not parse: {}".format(line))
+        if DEBUG:
+            print("Could not parse: {}".format(line))
 
 
 def GetInstanceAsDictWOIDesc(instDecl: str, sIType: str):
