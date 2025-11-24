@@ -17,13 +17,13 @@ if __name__ == "__main__":
     parser.add_argument("path", metavar='path', type=str,
                         help="Local path to the .a3s directory (e.g. C:/repo/.a3s)")
     parser.add_argument("filename", metavar='filename', type=str, help="Output filename")
-    parser.add_argument("--scheme", type=str, default="ftp",
-                        help="URL scheme the repo was configured for (ftp, http, https, etc). Default: ftp")
-    parser.add_argument("--noautoconfig", action="store_true", help="Don't parse autoconfig")
-    parser.add_argument("--noserverinfo", action="store_true", help="Don't parse serverinfo")
-    parser.add_argument("--noevents", action="store_true", help="Don't parse events")
-    parser.add_argument("--nochangelog", action="store_true", help="Don't parse changelog")
-    parser.add_argument("--nosync", action="store_true", help="Don't parse sync")
+    parser.add_argument("--debug", action="store_true", help="Enable verbose parse logging")
+    # Optional selective parsing flags. If none provided, parse all present files.
+    parser.add_argument("--autoconfig", action="store_true", help="Only parse autoconfig")
+    parser.add_argument("--serverinfo", action="store_true", help="Only parse serverinfo")
+    parser.add_argument("--changelogs", action="store_true", help="Only parse changelogs")
+    parser.add_argument("--sync", action="store_true", help="Only parse sync")
+    parser.add_argument("--events", action="store_true", help="Only parse events")
     args = parser.parse_args()
 
     base_path = os.path.abspath(args.path)
@@ -32,15 +32,21 @@ if __name__ == "__main__":
     except FileNotFoundError as exc:
         sys.exit(str(exc))
 
-    scheme: str = args.scheme.capitalize()
+    # Determine selection behavior: if any of the selective flags are set, only parse those.
+    only_flags = any([args.autoconfig, args.serverinfo, args.changelogs, args.sync, args.events])
 
-    pAutoconfig = not args.noautoconfig
-    pServerinfo = not args.noserverinfo
-    pEvents = not args.noevents
-    pChangelog = not args.nochangelog
-    pSync = not args.nosync
+    pAutoconfig = args.autoconfig if only_flags else True
+    pServerinfo = args.serverinfo if only_flags else True
+    pEvents = args.events if only_flags else True
+    pChangelog = args.changelogs if only_flags else True
+    pSync = args.sync if only_flags else True
 
-    x = repository.parse(base_path, scheme, parseAutoconf=pAutoconfig, parseServerinfo=pServerinfo,
+    # Configure debug output for low-level deserializer
+    if args.debug:
+        import JDeserialize
+        JDeserialize.set_debug(True)
+
+    x = repository.parse(base_path, parseAutoconf=pAutoconfig, parseServerinfo=pServerinfo,
                          parseEvents=pEvents, parseChangelog=pChangelog, parseSync=pSync)
     x["TYPE"] = "A3S"
     x["VERSION"] = "1.0.0"  # Change major on any change, that breaks json parsing !
